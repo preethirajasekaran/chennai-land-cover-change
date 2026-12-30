@@ -1,0 +1,42 @@
+(Sun Jan  3 08:55:56 2021)                                                      
+r.kappa classification=supervised_training_reclassify_2@LULC_2020 reference=supervised_testing_classification_reclass-2@LULC_2020
+			ACCURACY ASSESSMENT
+LOCATION: Chennai				Sun Jan  3 08:55:57 2021
+MASK: none
+MAPS: MAP1 = Reclass of supervised_testing_classification_results_2@LULC_2020 in LULC_2020 (supervised_testing_classification_reclass-2@LULC_2020 in LULC_2020)
+      MAP2 = Reclass of supervised_training_2@LULC_2020 in LULC_2020 (supervised_training_reclassify_2@LULC_2020 in LULC_2020)
+Error Matrix
+Panel #1 of 1
+			  MAP1
+     cat#	1	2	3	4	
+ M     1	26187	13698	14999	0	
+ A     2	8450	621625	99748	4762	
+ P     3	38	13791	63641	1398	
+ 2     4	0	8167	0	277431	
+Col Sum		34675	657281	178388	283591	
+cat#	Row Sum
+s     1     26187       13698       14999           0      54884
+u     2      8450      621625       99748        4762     844353
+p     3        38       13791       63641        1398    1712690
+e     4         0        8167           0      277431    2866625
+  5478552
+Cats	% Commission	% Ommission	Estimated Kappa
+1	52.286641	24.478731	0.460935
+2	15.377390	5.424773	0.642719
+3	19.306943	64.324394	0.771626
+4	2.859614	2.172142	0.962086
+Kappa		Kappa Variance
+0.746654	0.000000
+Obs Correct	Total Obs	% Observed Correct
+988884		1153935		85.696681
+MAP1 Category Description
+1:  Barren
+2:  BuildingAndPlants
+3:  Vegetation
+4:  Waterbody
+MAP2 Category Description
+1:  Barren
+2:  BuildingAndPlants
+3:  Vegetation
+4:  Waterbody
+(Sun Jan  3 08:55:57 2021) Command finished (0 sec)                             

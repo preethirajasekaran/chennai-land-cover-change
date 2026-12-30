@@ -1,0 +1,46 @@
+			ACCURACY ASSESSMENT
+LOCATION: Chennai				Mon Dec 28 23:56:02 2020
+MASK: none
+MAPS: MAP1 = Reclass of supervised_testing_classification_results@LULC_2020 in LULC_2020 (supervised_testing_classification_reclass@LULC_2020 in LULC_2020)
+      MAP2 = Reclass of Supervised@LULC_2020 in LULC_2020 (Supervised_reclassified@LULC_2020 in LULC_2020)
+
+Error Matrix
+Panel #1 of 1
+			  MAP1
+     cat#	1	2	3	4	
+ M     1	20145	16505	14996	0	
+ A     2	4800	654821	99748	52565	
+ P     3	38	13837	63644	7992	
+ 2     4	0	19246	0	185598	
+Col Sum		24983	704409	178388	246155	
+
+cat#	Row Sum
+S     1     20145       16505       14996           0      51646
+u     2      4800      654821       99748       52565     915226
+p     3        38       13837       63644        7992    1864317
+e     4         0       19246           0      185598    3018252
+  5849441
+
+Cats	% Commission	% Ommission	Estimated Kappa
+1	60.994075	19.365168	0.376562
+2	19.350464	7.039660	0.503273
+3	25.572149	64.322712	0.697517
+4	9.395442	24.601166	0.880569
+
+Kappa		Kappa Variance
+0.617289	0.000000
+
+Obs Correct	Total Obs	% Observed Correct
+924208		1153935		80.091860
+
+MAP1 Category Description
+1:  Barren
+2:  Builtup
+3:  Vegetation
+4:  Waterbody
+
+MAP2 Category Description
+1:  Barren
+2:  Builtup
+3:  Vegetation
+4:  Waterbody

@@ -1,0 +1,371 @@
+---
+title: "Analysis of land use and land cover change to understand urban sprawl in Chennai"
+runningheader: "ST210(2021):Remote Sensing and Image Interpretation"
+author: "Preethi Rajasekaran, Centre for Ecological Sciences, IISc"
+date: "2021"
+geometry: margin=0.53in
+documentclass: tufte
+output:
+  tufte::tufte_handout:
+    toc: true
+    toc_depth: 2
+    number_sections: true
+    citation_package: natbib
+    latex_engine: pdflatex
+    keep_tex: true
+urlcolor: Mahogany
+linkcolor: Mahogany
+bibliography: references.bib
+link-citations: yes
+header-includes:
+  - \usepackage{color}
+abstract: |
+  In this study, we look at the spatio-temporal change in land use & land cover and urban growth modelling of Chennai city with a 5km buffer in India. We do this with the help of satellite data and multi-criterion evaluation MCE algotrithm. The study spans five decades, using spatial data that is equally spaced in time from 1970 to 2020. Based on this analysis, we use the results to predict probable urban sprawl and built-up area cover for the year 2025. 
+
+  We employed the Gausssian Maximum Likelihood Classification (GMLC) algorithm to classify features on the image from 1977, 1987, 1997, 2009 and 2020. Statistics were generated based on area and the percentage under each land use category was computed. 
+---
+
+
+```{r setup, include=FALSE}
+library(tufte)
+knitr::opts_chunk$set(tidy = FALSE, cache.extra = packageVersion('tufte'), echo = FALSE)
+```
+<!--
+---
+nocite: | 
+  @simkit, @wiki:KEE
+...
+
+word^[footnote]
+
+```{marginfigure}
+Any text
+```
+
+Formats text as the footer of a quote
+`r tufte::quote_footer('---')`
+
+Like a sidenote but not numbered
+`r tufte::margin_note('')`
+
+Applies sans-serif fonts to text
+`r tufte::sans_serif('')`
+
+Sets the first few words of the sentence in small caps
+`r tufte::newthought('')`
+
+![name](.png){#id .class width=50% height=50%}
+-->
+
+# Introduction
+
+Chennai city is a metropolitan region that comes under Chennai Metropolitan Area - is located in the state of Tamilnadu in India. The 2011 census [@census] estimated the population of Chennai city to be at 4,646,732 and Chennai Metropolitan Area to be at 8,653,521. From 2001 to 2011, the population grew by 6.98% in the city. With an area of 175 square kilometre and density of 26,553 persons per square kilometre - Chennai is one of the densely populated cities in India and fourth biggest. 
+
+A recent study that looked at urban dynamics in Chennai [@padmanaban_modelling_2017], found that urban area growth increased by 70%, especially towards the city periphery and the forecast predicted overtaking of forest, mangroves and agricultural land by 2027 by built-up area. This rapid consumption of the city's greenery and bare lands by built-up features calls for a routine evaluation of the city's land use, so as to call to attention the dire state of our unique ecosystems. The promise of quality education, jobs and a future draws the rural poor to the urban regions. Global predictions forecast a 72% increase in world population with 175% upsurge in urban areas[@padmanaban_modelling_2017]. Many studies have evaluated land use change in Chennai[@amirtham_mapping_2009;@gupta_flood_nodate;@sivakumar_application_nodate;@lakshmi_mapping_nodate;@m_monitoring_2020;@aithal_visualization_2016;@bharath_modelling_2018;@bharath_modelling_2017]. 
+
+> "Urban sprawl, also called sprawl or suburban sprawl, the rapid expansion of the geographic extent of cities and towns, often characterized by low-density residential housing, single-use zoning, and increased reliance on the private automobile for transportation."
+> 
+> `r tufte::quote_footer('--- John P. Rafferty, Brittanica')`
+
+The problem with urban sprawl (US) is not just expansion of city limits and urbanisation, but environmental degradation, habitat fragmentation and loss of biodiversity [@sprawl_wiki]. Chennai has faced serious consequences of US through:
+
+1. Floods - due to lack of surface water percolation
+2. Heat islands - increase in temperature in urban regions compared to surroundings
+3. Water pollution
+
+Many studies have used remotely sensed images and analysis techniques to understand urban sprawl and predict its change over time [@chandan2014quantifying;@bharath2017intra;@lilly2009analysis;@ramachandra2013comprehension]. This promise aids our study as well in using land use land cover LULC classes to study US. With scarcity of ground monitoring data, satellite data comes in handy to conduct multitemporal urban modelling. Change detection for predictive modelling is conducted using transition matrices which define the probability of change from one land use class to another over time. This metric then helps predict the urban land use change. 
+
+We can finally compute metrics of entropy like Shannon's and Renyi's entropy to characterise degree of spatial dispersion and concentration of agglomerations. 
+
+# Study Area
+
+Chennai or Madras is the capital of Tamilnadu state located in Southern India. The latitudes span $12^\circ 51'04''$ to $13^\circ17'29$ and longitude spans $79^\circ59'45''$ to $80^\circ20'16''$. Chennai is located in the Eastern coast of India towards the Bay of Bengal and has a tropical dry and wet climate with temperature ranging between $15^\circ$ and $40^\circ$ celsius. 
+
+Just the Chennai district spans 175 $km^2$, but together with the Chennai Metropolitan Area CMA it comprises of 1189 $km^2$. Industrial and corporate growth in Old Mahabalipuram Road OMR, Tambaram, Perungudi and Ramapuram has boosted influx of population. 
+
+The region falls in Coordinate reference system CRS WGS 84/UTM zone 44N with EPSG code of 32644. In terms of Worldwide reference system ^[https://landsat.gsfc.nasa.gov/about/worldwide-reference-system], Chennai falls in Path 142 and Row 51 of WRS 2 and Path 153 and Row 51 of WRS 1. Landsat 3 and less use the WRS 1 system, while Landsat 4 to 9 use the WRS 2 system. 
+
+![India with Chennai highlighted](map.png)
+
+# Data 
+
+|Decade   |  	Year   |  Month     |   Landsat Satellite	|Spatial Resolution (m) 	|Radiometric Resolution (bits)		|WRS|	 
+|------------|   ------ |	---------- |  -------------------	|---------------------	|	-----------------------------	|	-------|
+|2011-2020|	2020	|April		|8			|30				|16					|2|
+|2001-2010|	2009	|Feb	|5			|30				|8					|2|
+|1990-2000|	1998	|Feb	|5			|30				|8					|2|
+|1980-1990|	1988	|Feb	|5			|30				|8					|2|
+|1970-1980|	1977	|March		|2			|60				|6					|1|
+
+Table: Satellite data sources
+
+Data sources: 
+
+1. Landsat data was downloaded from [USGS Earth Explorer](https://earthexplorer.usgs.gov/)^[https://earthexplorer.usgs.gov/]
+2. Digital Elevation Modelling DEM data was downloaded from [SRTM](https://srtm.csi.cgiar.org/srtmdata/)^[https://srtm.csi.cgiar.org/srtmdata/]
+3. Digitisation was done using historical and current [Google Earth](https://www.google.com/earth/)^[https://www.google.com/earth/] imagery
+4. Ward and Zone boundaries were obtained from a [GitHub repository](https://github.com/datameet/Municipal_Spatial_Data/find/master)^[https://github.com/datameet/Municipal_Spatial_Data/find/master]
+5. The constraints and agents of change were obtained from [BBike OpenStreetMap](https://extract.bbbike.org/)^[https://extract.bbbike.org/], [Diva GIS](https://www.diva-gis.org/gdata)^[https://www.diva-gis.org/gdata]
+6. The map of India inset Chennai was generated using [Natural Earth Data](https://www.naturalearthdata.com/downloads/)^[https://www.naturalearthdata.com/downloads/]
+
+# Analysis
+
+## Softwares used
+
+1. QGIS 3.10.13-A Coruña Long Term Release LTR
+2. GRASS GIS 7.6.0
+3. Debian Linux 10 Buster Operating System
+4. MOLUSCE 3.0.13 plugin for QGIS 2.8^[https://plugins.qgis.org/plugins/molusce/]
+
+![Process of Analysis](Flowchart.png)
+
+## Preprocessing
+
+To ensure minimal interference due to problems in the image data, we chose datasets with cloud cover less than 5% over the land and scene. The images were obtained from the same satellite set to ensure matching of resolutions. Except the 1970s data, all other images were of 30m resolution. The 1970s data was resampled from 60 to 30m. The images were georeferenced, corrected and cropped to the study region. The study region included a buffer of 5 km, generated using the *Buffer* algorithm in QGIS. 
+
+## Land Cover Analysis
+
+Land cover can be defined as the natural earth features that are found on the earth surface in the form of vegetation, waterbodies, etc. Land cover analysis can help us understand change in vegetation cover on earth over different time periods. 
+
+To effectively perform this, many metrics of Vegetation Indices (VI) are used. The most commonly used are Normalised Difference Vegetation Index (NDVI) and Enhanced Vegetation Index (EVI). NDVI is calculated using the spectral reflectance values in the Near Infrared NIR and Red Band. NDVI values range from -1 to +1, with $<$ 0 indicating soil, barren, rocky outcrops, builtup and urban cover. NDVI of 0 indicates waterbodies. NDVI of 0 to 0.3 indicates low-density vegetation like shrubs and grasslands and any value above that generally indicates high density vegetation like forests and crops at peak yield. NDVI is correlated with crop biomass accumulation, leaf chlorophyll levels, LAI values, photosynthetically
+active radiation.
+
+$$NDVI = \frac{NIR - R}{NIR + R}$$
+
+For Landsat 2,
+
+$$NDVI = \frac{Band 6 - Band 5}{Band 6 + Band 5}$$
+
+For Landsat 5,
+
+$$NDVI = \frac{Band 4 - Band 3}{Band 4 + Band 3}$$
+
+For Landsat 8,
+
+$$NDVI = \frac{Band 5 - Band 4}{Band 5 + Band 4}$$
+
+Since, Chennai is a region in proximity to the ocean - any urban sprawl towards the sea would have to be accounted for. This is taken care of by including the 5 km buffer region which includes part of the sea around Chennai. A measure of index which accounts for the large amount of water present is the MNDWI or Modified Normalised Difference Water Index. Any value below the threshold obtained by sampling areas, would count as non-water and any above threshold would be water. MNDWI enhances open water features, while suppressing noise from built-up, land and soil [@xu2006modification]. 
+
+$$MNDWI = \frac{Green - SWIR}{Green + SWIR}$$
+
+For Landsat 5,
+
+$$MNDWI = \frac{Band 2 - Band 5}{Band 2 + Band 5}$$
+
+For Landsat 8,
+
+$$MNDWI = \frac{Band 3 - Band 6}{Band 3 + Band 6}$$
+
+## Land Use Analysis
+
+Land use is defined as the human purpose for which a feature on earth is utilised and socio-economic activity [@chandan2014quantifying]. Land use is determined by first generating a false colour composite by mapping Red to NIR, Green to Red and Blue to Green bands. This mapping helps in identifying heterogeneous features on the landscape. Overlaying the FCC on Google Earth imagery helps us to verify the features visually. 
+
+![Result of digitisation using polygons and lines](training_polygons.png)
+
+Based on this visual verification, we mark polygons of various features to digitise as vector shapefiles. The polygons are marked such that they cover around 15% of the study area and are not aggregated, but uniformly spread. 50% of the training polygons were used for training and the other 50% were used for accuracy assessment. 
+
+|Category|Comprises|
+|---------------|---------------------------------------|
+|Barren Land|Beach, dry farmland, soil deposits, dried lakes and rivers|
+|Built up area|Industries, commercial establishments, residential areas with gardens, avenue trees|
+|Vegetation|Forests, planted farmlands, macrophytes on lakes and rivers|
+|Waterbody|Ocean, river, lakes, catchments|
+
+Table: Land use category classifications
+
+|Channel|Landsat 2|Landsat 5|Landsat 8|
+|------------|----------------|---------------|--------------|
+|Red|Band 6|Band 4|Band 5|
+|Green|Band 5|Band 3|Band 4|
+|Blue|Band 4|Band 2|Band 3|
+
+Table: FCC mapping for different satellites
+
+
+![A sample false colour composite generated for this band combination](FCC.png){#id1 .class width=70% height=70%}
+
+Unsupervised classification was initially done using K-means approach, where we input the number of clusters needed and the algorithm arbitrarily seeds those number of cluster centres in the measurement space. 
+
+![Sample results of unsupervised classification in 2020](unsupervised_8_remapped.png)
+
+Supervised classification was performed using Gaussian Maximum Likelihood Classification GMLC as it has been proved to be accurate in terms of estimating based on cost functions and probability density functions. It evaluates both the variance and covariance of the category spectral response patterns [@lillesand2015remote].
+
+In supervised classification there are three stages:
+
+1. Training stage – identify training areas & develop a numerical description of spectral attributes of each land cover type of interest
+2. Classification stage – each pixel is categorized into land cover class it closely resembles
+3. Output stage – results are presented as thematic maps, table of stats, digital data files 
+
+## Accuracy Assessment 
+
+Accuracy of classification based on training polygons were checked against the testing polygons to determine the producer, user accuracy and kappa value. To do this a confusion matrix/error matrix/contingency table is generated. This matrix compares the relationship between known reference data & results of an automated
+classification.
+
+The metrics obtained are:
+
+1. Producer accuracy = # of correctly classified pixels in each category/ # of test pixels used for that category
+2. User’s accuracy = # of correctly classified pixels in each category/ Total # of pixel classified in that category
+3. K (kappa/KHAT) – measure of difference between reference data & automated classifier and chance agreement between reference data & random classifier
+
+K = (observed accuracy – chance agreement) / (1 – chance agreement)
+
+## Predictive Modelling using Transition potentials and Cellular Automata Simulation
+
+For modelling, we use the MOLUSCE plugin in QGIS. MOLUSCE takes in raster land use maps of 2 years as input and predicts for latter year + the difference between 2 input layers. For example, we input 1998 and 2009 base map layers and get predictive output for 2009+11=2021. 
+
+The factor rasters processed by MOLUSCE for ANN and MCE are ordinal or continuous variables - in line of which, all the factors have been created with this constraint in mind.
+
+We perform predictive modelling using the Multi Criteria Evaluation (MCE) Decision Support System. Here, criterion refers to a basis for decision that can be measured and evaluated [@idrisi]. Two types of criteria are:
+
+1. Factors
+	+ Measured on a continuous scale
+	+ Enhances or detracts from the suitability of a specific alternative for the activity under consideration
+	+ eg: Slope, Elevation
+2. Constraints
+	+ Constraints limit the alternatives under consideration
+	+ eg: No development in protected areas PAs
+	
+Based on the above criteria, a decision rule is applied. A decision rule is the process by which multiple criteria are combined to arrive at an effective evaluation strategy. When several criteria are evaluated to achieve the objective, the process is called multi-criteria evaluation or MCE. In MOLUSCE plugin, the factors are combined by weighted linear combination WLC, where factors are standardised to a common numeric range and combined by means of a weighted average. In this, the algorithm multiplies each standardized factor map (i.e., each raster cell within each map) by its factor weight and then sums the result. The  output is a  suitability  mapmasked by the specified constraints.
+
+![Sample pairwise comparison matrix](pairwise.png)
+
+The factors identified as suitable for affecting settlement and urbanisation are:
+
+1. Proximity to roads
+2. Proximity to railways
+3. Proximity to waterbodies other than ocean
+4. Slope of land 
+5. Elevation of land 
+
+Then the pairwise comparison matrix is filled either in the lower or upper half. The principal eigenvector of the pairwise comparison matrix is used to compute weight for each factor, which sum to 1. Post this, a consistency ratio (CR) is computed which indicates the probability that the matrix ratings were randomly generated. CR should be less than 0.1 as there are multiple paths by which the relative importance of criteria can be assessed.
+
+![Neural network specifications in MOLUSCE](neural_network_specs_training.png)
+
+The results of MCE were cross-verified with Artificial Neural Network ANN based Cellular Automata CA modelling. ANN uses fuzzy logic. MOLUSCE also gives a certancy raster of the simulation. Certancy is calculated by subtracting two most large potentials of correspondent pixels of transition potential rasters. It gives the model confidence with bigger difference meaning more confidence.
+
+\newpage
+
+# Results and Discussion
+
+## Land Cover Analysis
+
+Temporal land cover analysis was done using NDVI and MNDWI. NDVI is used to quantify vegetation greenness and to understand vegetation density. 
+
+![Land Cover Map using NDVI](NDVIs.png){#id5 .class width=85% height=85%}
+
+![Change in vegetation based on NDVI](NDVI_vegetation_change.png){#id2 .class width=80% height=80%}
+
+<!--
+![](1977-NDVI_ryg.png)	![](1988-NDVI_ryg.png)	![](1998-NDVI_ryg.png)
+![](2009-NDVI_ryg.png)	![](2020-NDVI-ryg.png)
+-->
+
+|Year|	% Vegetation|	% Non-vegetation|
+|--------|---------------|---------------|
+|2020	|13.575	|86.425|
+|2009	|22.511	|77.489|
+|1998	|30.769	|69.231|
+|1988	|37.644	|62.356|
+|1977	|43.16	|56.84|
+
+Table: Percentage of land under vegetation based on NDVI
+
+\newpage
+
+![Land Cover Map based on MNDWI](MNDWIs.png)
+
+![Change in water based on MNDWI](MNDWI_change.png){#id3 .class width=85% height=85%}
+
+|Year 	|% under water	|% not under water|
+|--------|---------------|---------------|
+|2020	|26.757	|73.242|
+|2009	|26.801	|73.198|
+|1998	|27.131	|72.868|
+|1988	|29.178	|70.821|
+
+Table: Percentage of land under water based on MNDWI
+
+\newpage
+
+## Land Use Analysis
+
+To understand the fine scale change in categories of land cover, land use analysis was performed. 
+
+![Land Use in Percentage as a plot](lu_unsup_made.png){#id4 .class width=70% height=70%}
+
+Below is the tabulation of percentage cover of each broad category over the years.
+
+|Year	|Barren	|Built-up	|Vegetation	|Water body|
+|----------|--------|----------|--------------|-------------|
+|2020|	4.76|	63.66|	6.83|	24.75|
+|2009|	4.14|	58.09|	10.23|	27.54|
+|1998|	4.33|	52.94|	15.71|	27.02|
+|1988|	11.71|	40.18|	22.32|	25.79|
+|1977|	16.46|	34.29|	30.42|	18.82|
+
+Table: Percentage under each land use category
+
+Post-supervised classification, the land use categories were classified based on the training polygons and verified with the testing areas. 
+<!--
+![Results from supervised classification](supervised.png)
+![Results from supervised classification](unsupervised.png)
+-->
+
+```{r, out.width='95%', fig.fullwidth=TRUE}
+knitr::include_graphics("unsupervised.png")
+```
+
+## Accuracy Assessment
+
+|Year	|Overall accuracy|Kappa|
+|--------|----------------------|----------|
+|2020	|85.696681	|0.746654|
+|2009	|90.396599	|0.846532|
+|1998	|93.009745	|0.878163|
+|1988	|90.804508	|0.850162|
+|1977	|77.111603	|0.68781|
+
+Table: Accuracy and kappa values
+
+\newpage 
+
+## Predictive Modelling
+
+MOLUSCE generated a change map based on the land use map from GMLC. 
+
+![Change Map generated](changes_map_prediction.png){#id0 .class width=40% height=40%}
+
+The change map was used to generate predictive landuse of 2020 based on 1998 and 2009. The predicted map was compared with the actual land use classified from satellite imagery. This had a kappa value of 0.6 with a correctness of 77%. Consistency value of 0.079 was obtained in the multi-criteria evaluation protocol. 
+
+![Simulated prediction for 2020 and 2031 using MCE](simulation.png)
+
+Since, the accuracy was above 75%, this change map was used to predict the land use of the year 2021. 
+
+|Land Use| Percentage %|
+|-------------|-----------------|
+|Barren (Beach, Open Spaces) | 3|
+|Builtup (Building, dry land) | 64.11|
+|Vegetation (Forests and Macrophyte)| 8.3|
+|Waterbodies (Ocean, Lakes and Rivers|24.58|
+
+Table: Land use prediction for the year 2021
+
+The prediction from ANN was an overestimation of buildings and dry farmlands, while underestimating vegetation and water cover. Hence, the results have not been used for estimation. The certancy function generated from ANN has been presented below. Dark colours like red indicate low certancy, while lighter greens and blues indicate higher confidence. 
+
+![Certancy map function generated from ANN](ANN.png){#id6 .class width=30% height=30%}
+
+\newpage
+
+Landscape patch analysis using GRASS for the whole region revealed a Shannon's diversity index of 1.435 and number of patches 59832.
+
+# Conclusion
+
+This study shows that over the last five decades, there has been extensive exploitation of natural habitats. The conversion of agricultural farmlands, wetlands and open areas to urban and paved settings have led to massive urbanisation. The results obtained here give policy makers and urban planners, a bird's eye view of where the focus needs to be shifted to prevent further elimination of pristine and useful ecosystems. 
+
+Caveats:
+
+1. NDVI is known to saturate overdense vegetation and is sensitive to underlying soil colour. 
+2. Satellite data from 1977 is at 60m spatial resolution, unlike the other years' data. It could not be verified with Google Earth imagery as historical imagery is only available until 1984. Future studies could arrange for purchase of topographic map from Survey of India to perform verification. 
+3. The category classification is not as per NRSC standards, but as per what could be verified and grouped together through visual identification of earth surface features. 
+
+# References {.unnumbered}

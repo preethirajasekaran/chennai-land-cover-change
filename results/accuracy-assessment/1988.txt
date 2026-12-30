@@ -1,0 +1,46 @@
+			ACCURACY ASSESSMENT
+LOCATION: Chennai				Thu Jan  7 14:14:13 2021
+MASK: none
+MAPS: MAP1 = Reclass of supervised_testing@LULC_1988 in LULC_1988 (supervised_testing_reclassify@LULC_1988 in LULC_1988)
+      MAP2 = Reclass of supervised_training@LULC_1988 in LULC_1988 (supervised_training_reclassify@LULC_1988 in LULC_1988)
+
+Error Matrix
+Panel #1 of 1
+			  MAP1
+     cat#	1	2	3	4	
+ M     1	70963	8940	0	0	
+ A     2	20999	580342	52727	1251	
+ P     3	0	16643	104447	0	
+ 2     4	5	5545	0	292073	
+Col Sum		91967	611470	157174	293324	
+
+cat#	Row Sum
+s     1     70963        8940           0           0      79903
+u     2     20999      580342       52727        1251     815125
+p     3         0       16643      104447           0    1671437
+e     4         5        5545           0      292073    2825372
+  5391837
+
+Cats	% Commission	% Ommission	Estimated Kappa
+1	11.188566	22.838627	0.878425
+2	11.441298	5.090683	0.756620
+3	13.744322	33.546897	0.840884
+4	1.864775	0.426491	0.974996
+
+Kappa		Kappa Variance
+0.850162	0.000000
+
+Obs Correct	Total Obs	% Observed Correct
+1047825		1153935		90.804508
+
+MAP1 Category Description
+1:  Barren
+2:  Builtup
+3:  Vegetation
+4:  Waterbody
+
+MAP2 Category Description
+1:  Barren
+2:  Builtup
+3:  Vegetation
+4:  Waterbody
